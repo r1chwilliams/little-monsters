@@ -1,0 +1,4 @@
+# Shop data: orders, photos and the login secret stay on the server, never in git
+data/
+node_modules/
+.DS_Store

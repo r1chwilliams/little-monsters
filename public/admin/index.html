@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Little Monsters – shop manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shop.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/admin">Little <span>Monsters</span> HQ</a>
+  <nav class="navr"><a class="btn small alt" href="/" target="_blank" rel="noopener">See the shop</a>
+  <button class="btn small" id="logout" hidden>Log out</button></nav>
+</header>
+<main class="wrap" id="app"></main>
+<dialog id="dlg" class="dlg"><button class="x" data-close aria-label="Close">✕</button><div id="dlgBody"></div></dialog>
+<script src="/monster.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

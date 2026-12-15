@@ -1,0 +1,8 @@
+{
+  "name": "little-monsters",
+  "version": "1.0.0",
+  "description": "Little Monsters: a handmade crafts shop for kids, with a grown-up admin area.",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

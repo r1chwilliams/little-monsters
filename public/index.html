@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Monsters – handmade monster things</title>
+<meta name="description" content="Little Monsters is a shop of handmade monsters, charms and creations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shop.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%BE%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#shop">Skip to the shop</a>
+<header class="top">
+  <a class="logo" href="#top">Little <span>Monsters</span></a>
+  <button class="basket-btn" id="basketBtn" aria-label="Open my basket">
+    <span aria-hidden="true">🧺</span> My basket <b id="basketCount">0</b>
+  </button>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Hello! Come and meet the monsters.</h1>
+      <p>Every monster here is made by hand, by me. Have a look around and pick your favourites!</p>
+      <a class="big-btn" href="#shop">See the monsters</a>
+    </div>
+    <div class="mascot" id="mascot" aria-hidden="true">
+      <svg viewBox="0 0 300 300" stroke="#2b1b4a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M95 85 L80 25 L135 65Z M205 85 L220 25 L165 65Z" fill="#ffd23f"/>
+        <path d="M40 230 C15 140 60 55 150 55 C240 55 285 140 260 230 C255 275 220 285 150 285 C80 285 45 275 40 230Z" fill="#9be32b"/>
+        <circle cx="95" cy="225" r="14" fill="#7bc41a" stroke="none"/><circle cx="215" cy="205" r="9" fill="#7bc41a" stroke="none"/><circle cx="190" cy="248" r="8" fill="#7bc41a" stroke="none"/>
+        <circle cx="108" cy="135" r="34" fill="#fff"/><circle cx="192" cy="135" r="34" fill="#fff"/>
+        <circle class="pupil" cx="108" cy="135" r="15" fill="#2b1b4a" stroke="none"/><circle class="pupil" cx="192" cy="135" r="15" fill="#2b1b4a" stroke="none"/>
+        <path d="M100 205 Q150 255 200 205Z" fill="#ff5fa2"/><path d="M118 207 L118 222 M150 207 L150 228 M182 207 L182 222" stroke-width="5" stroke="#fff"/>
+      </svg>
+      <span class="bubble">Boo! …did I scare you?</span>
+    </div>
+  </section>
+
+  <section id="shop" class="shop" aria-labelledby="shopTitle">
+    <h2 id="shopTitle">The monster shelf</h2>
+    <div class="chips" id="chips" role="group" aria-label="Choose a kind of thing"></div>
+    <p class="status" id="status" role="status">Finding the monsters…</p>
+    <ul class="grid" id="grid"></ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Made with glue, glitter and a big imagination. 💜</p>
+</footer>
+
+<!-- item pop-up -->
+<dialog id="itemDlg" class="dlg" aria-labelledby="itemTitle">
+  <button class="x" data-close aria-label="Close">✕</button>
+  <div id="itemBody"></div>
+</dialog>
+
+<!-- basket + checkout -->
+<dialog id="basketDlg" class="dlg" aria-labelledby="basketTitle">
+  <button class="x" data-close aria-label="Close">✕</button>
+  <div id="basketBody"></div>
+</dialog>
+
+<script src="monster.js"></script>
+<script src="shop.js"></script>
+</body>
+</html>

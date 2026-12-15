@@ -1,0 +1,38 @@
+body{background-image:none}
+.wrap{max-width:1000px;margin:0 auto;padding:1.5rem clamp(1rem,4vw,2rem) 4rem}
+.navr{display:flex;gap:.6rem}
+.login{max-width:420px;margin:3rem auto;background:#fff;border:5px solid var(--ink);border-radius:24px;padding:1.5rem;box-shadow:var(--pop)}
+.login h1{font-size:2rem;margin-bottom:1rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:.8rem 1rem;box-shadow:3px 3px 0 var(--ink)}
+.stat b{display:block;font:700 2rem var(--display)}
+.stat.hot{background:var(--sun)}
+.tabs{display:flex;gap:.6rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.tab{font:600 1.15rem var(--display);padding:.4rem 1.3rem;border:4px solid var(--ink);border-radius:14px 14px 0 0;background:#fff;cursor:pointer}
+.tab[aria-selected=true]{background:var(--slime)}
+.tab i{font-style:normal;background:var(--pink);color:#fff;border-radius:99px;padding:0 .5rem;margin-left:.3rem}
+.order{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:1rem;margin-bottom:1rem;box-shadow:3px 3px 0 var(--ink)}
+.order.new{border-color:var(--pink);box-shadow:4px 4px 0 var(--pink)}
+.order header{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+.order h3{font-size:1.4rem}
+.meta{opacity:.8;font-size:1rem}
+.order ul{margin:.6rem 0;padding-left:1.2rem}
+.status-sel{font:700 1.05rem var(--body);padding:.4rem .6rem;border:4px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink)}
+.row-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.it{background:#fff;border:4px solid var(--ink);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.it.hidden{opacity:.55}
+.it .pic{cursor:default;aspect-ratio:4/3;border-bottom-width:4px}
+.it .body{padding:.8rem;display:grid;gap:.3rem;flex:1}
+.it .body .row-actions{margin-top:.4rem}
+.add-tile{border:4px dashed var(--ink);border-radius:18px;background:transparent;min-height:200px;font:700 1.4rem var(--display);color:var(--ink);cursor:pointer}
+.add-tile:hover{background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.two label{margin:0 0 .9rem}
+.preview{width:160px;margin-bottom:.6rem}
+.check{display:flex;align-items:center;gap:.6rem}
+.check input{width:28px;height:28px;margin:0}
+input[type=color]{padding:2px;height:46px}
+input[type=file]{border-style:dashed}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1.3rem;border-radius:14px;font:600 1.1rem var(--display);z-index:99}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
