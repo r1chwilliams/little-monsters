@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "little-monsters",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Only the API and photos run through the Worker; pages are served straight from public/
+    "run_worker_first": ["/api/*", "/uploads/*"]
+  },
+  // No database_id needed: Cloudflare creates this D1 database the first time you deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "little-monsters" }],
+  "observability": { "enabled": true }
+}

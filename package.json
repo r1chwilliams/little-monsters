@@ -1,8 +1,14 @@
 {
   "name": "little-monsters",
-  "version": "1.0.0",
-  "description": "Little Monsters: a handmade crafts shop for kids, with a grown-up admin area.",
+  "version": "2.0.0",
+  "description": "Little Monsters: a handmade crafts shop for kids, with a grown-up admin area. Runs on Cloudflare Workers + D1.",
   "private": true,
-  "scripts": { "start": "node server.js" },
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "start": "node server.js",
+    "test": "node --no-warnings test/worker.test.mjs"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" },
   "engines": { "node": ">=18" }
 }

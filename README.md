@@ -1,31 +1,49 @@
 # Little Monsters shop
 
-A handmade-crafts shop for 7-10 year olds, with a grown-up admin area.
-No installs needed: it only needs Node.js 18 or newer (https://nodejs.org).
+A handmade-crafts shop for 7-10 year olds, with a grown-up admin area at `/admin`.
 
-## Run it
-    ADMIN_PASSWORD="pick-something-good" node server.js
+- **Shop:** browse items, fill a basket, send an order (a grown-up's email is asked for).
+- **Admin:** add, edit, hide and delete items with photos; see orders and move them through
+  New, Making it, Ready, Posted or Cancelled. Cancelling puts the stock back.
+- No card payments. Orders arrive in the admin and you reply by email to arrange payment and delivery.
 
-Windows PowerShell:
-    $env:ADMIN_PASSWORD="pick-something-good"; node server.js
+## Put it online on Cloudflare (free plan is fine)
 
-- Shop:  http://localhost:3000/
-- Admin: http://localhost:3000/admin   (log in with ADMIN_PASSWORD; default is "monster123", change it!)
+The shop is a Cloudflare Worker (`src/worker.mjs`) with a D1 database. Pages come from `public/`.
+Items, orders and photos all live in D1, so there is nothing else to set up.
 
-## Admin
-- **Orders**: new orders appear at the top. Change status (New, Making it, Ready, Posted, Cancelled).
-  Cancelling an order puts the stock back. The page refreshes itself every 30 seconds.
-- **Items**: add, edit, hide or delete items. Upload a photo (big phone photos are shrunk automatically)
-  or leave it blank and a made-up monster is drawn instead. "How many?" is the stock: when it hits 0 the shop shows "All gone!".
+1. In the Cloudflare dashboard open **Workers & Pages**, choose **Create**, then **Import a repository**
+   (create a *Worker*, not a Pages project) and pick `little-monsters`.
+2. Leave the build command empty and keep the deploy command `npx wrangler deploy`. Click **Deploy**.
+   The first deploy creates the `little-monsters` D1 database for you.
+3. Open the new Worker, then **Settings > Variables and secrets > Add**. Add a **Secret** named
+   `ADMIN_PASSWORD` with a good password, and deploy again.
+4. Visit the `*.workers.dev` address Cloudflare shows you. The admin is at `/admin`.
 
-## How ordering works
-There is no card payment. A child fills in their name and a grown-up's email, and the order lands in the admin.
-Reply by email (there's a link on each order) to arrange payment and delivery. This is deliberate for a children's shop;
-adding real payments (e.g. Stripe or PayPal) is a separate step best done by a grown-up.
+Until `ADMIN_PASSWORD` is set the admin stays locked, so a forgotten password can never be guessed.
+Every push to `main` redeploys the shop. Your data is in D1, so a redeploy never wipes orders.
 
-## Your data
-Everything lives in the `data/` folder (`db.json` = items and orders, `uploads/` = photos). Back that folder up.
+If the first deploy says the database can't be created automatically, run this once from a computer
+with Node installed, then put the printed `database_id` into `wrangler.jsonc` and push:
 
-## Putting it online
-Needs a host that can run Node (Render, Railway, Fly.io, a small VPS). Set `ADMIN_PASSWORD` and `PORT`,
-keep the `data/` folder on persistent storage, and serve it over HTTPS.
+    npx wrangler login
+    npx wrangler d1 create little-monsters
+
+A custom domain can be added under the Worker's **Settings > Domains & Routes**.
+
+## Run it on your own computer
+
+Cloudflare version (needs Node 20+ and `npm install` first):
+
+    echo 'ADMIN_PASSWORD=pick-something' > .dev.vars
+    npm run dev
+
+The older plain-Node version (no install, stores data in `data/`) still works for quick local use:
+
+    ADMIN_PASSWORD="pick-something" node server.js
+
+## Tests
+
+    npm test
+
+Runs the Worker against a stand-in database (needs Node 22).
