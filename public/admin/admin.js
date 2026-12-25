@@ -96,19 +96,22 @@ function itemsView() {
         h('div', { class: 'row-actions' }, h('button', { class: 'btn small', onclick: () => editItem(p) }, 'Edit'))))));
 }
 
-/* shrink big phone photos before upload */
-function shrink(file, max = 900) {
-  return new Promise((resolve, reject) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/jpeg', 0.85));
-    };
-    img.onerror = () => reject(new Error('That does not look like a picture.'));
-    img.src = url;
-  });
+/* shrink big phone photos before upload. Reads the file directly (no blob: URL, which the page's security policy blocks). */
+async function loadPicture(file) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(file); } catch { /* fall through to the older way */ } }
+  const dataUrl = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(new Error('read')); r.readAsDataURL(file); });
+  return new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(new Error('decode')); img.src = dataUrl; });
+}
+async function shrink(file, max = 900) {
+  let src;
+  try { src = await loadPicture(file); }
+  catch { throw new Error('Could not open that photo. Try another one. If it came from an iPhone, set Settings > Camera > Formats to "Most Compatible" and take it again.'); }
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+  const k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(src, 0, 0, c.width, c.height);
+  if (src.close) src.close();
+  return c.toDataURL('image/jpeg', 0.85);
 }
 function editItem(p) {
   const isNew = !p; p = p || { name: '', description: '', price: 0, stock: 1, category: 'Plushies', color: '#9be32b', visible: true, image: '' };
@@ -116,6 +119,18 @@ function editItem(p) {
   const err = h('p', { class: 'err', role: 'alert', hidden: true });
   const prev = h('div', { class: 'preview pic', style: `--c:${p.color}` });
   const drawPrev = () => { prev.replaceChildren(); const src = imageData || (!removeImage && p.image ? '/uploads/' + p.image : ''); prev.append(src ? h('img', { src, alt: 'Picture preview' }) : svgEl(monsterSVG(f.color.value, (p.id || 'new') + f.name.value))); };
+  /* colour: big tappable dots (the plain colour box is hard to use on a phone), plus a box to mix your own */
+  const COLOURS = [['#7ed957', 'Slime green'], ['#c6f135', 'Lime'], ['#ffd54f', 'Sunshine'], ['#ff8a65', 'Orange'], ['#ef5350', 'Red'], ['#ff80ab', 'Bubblegum'],
+    ['#ff5fa2', 'Hot pink'], ['#b388ff', 'Purple'], ['#4dd0e1', 'Aqua'], ['#4cc9f0', 'Sky blue'], ['#8d6e63', 'Brown'], ['#90a4ae', 'Grey']];
+  const colourField = h('input', { type: 'hidden', name: 'color', value: p.color });
+  const own = h('input', { type: 'color', id: 'ownColour', value: p.color, 'aria-label': 'Mix your own colour', onchange: () => setColour(own.value), oninput: () => setColour(own.value) });
+  const dots = COLOURS.map(([c, name]) => h('button', { type: 'button', class: 'swatch', role: 'radio', 'aria-checked': String(c.toLowerCase() === p.color.toLowerCase()), 'aria-label': name, title: name, 'data-c': c, style: 'background:' + c, onclick: () => setColour(c) }));
+  const picker = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Monster colour' }, dots, h('span', { class: 'own' }, own, 'Mix your own'));
+  function setColour(c) {
+    colourField.value = c; own.value = c;
+    for (const d of dots) d.setAttribute('aria-checked', String(d.dataset.c.toLowerCase() === c.toLowerCase()));
+    prev.style.setProperty('--c', c); drawPrev();
+  }
   const f = h('form', { novalidate: true, onsubmit: async e => {
     e.preventDefault(); err.hidden = true;
     const btn = f.querySelector('[type=submit]'); btn.disabled = true;
@@ -131,14 +146,14 @@ function editItem(p) {
     h('div', { class: 'two' },
       h('label', null, 'Price (£)', h('input', { name: 'price', type: 'number', step: '0.01', min: '0', value: (p.price / 100).toFixed(2), required: true })),
       h('label', null, 'How many?', h('input', { name: 'stock', type: 'number', step: '1', min: '0', value: p.stock, required: true }))),
-    h('div', { class: 'two' },
-      h('label', null, 'Kind of thing', h('input', { name: 'category', value: p.category, maxlength: 30, list: 'cats' })),
-      h('label', null, 'Monster colour', h('input', { name: 'color', type: 'color', value: p.color, oninput: () => { prev.style.setProperty('--c', f.color.value); if (!imageData && !p.image) drawPrev(); } }))),
+    h('label', null, 'Kind of thing', h('input', { name: 'category', value: p.category, maxlength: 30, list: 'cats' })),
+    h('fieldset', { class: 'colour' }, h('legend', null, 'Monster colour'), colourField, picker,
+      h('small', null, 'Colours the made-up monster, and the background behind a photo.')),
     h('datalist', { id: 'cats' }, [...new Set(['Plushies', 'Jewellery', 'Cards & Paper', 'Art', 'Other', ...items.map(i => i.category)])].map(c => h('option', { value: c }))),
     h('label', null, 'Photo ', h('small', null, '(no photo? a made-up monster will show instead)'), prev,
-      h('input', { type: 'file', accept: 'image/*', onchange: async ev => {
+      h('input', { type: 'file', id: 'photoFile', accept: 'image/jpeg,image/png,image/webp,image/gif', onchange: async ev => {
         const file = ev.target.files[0]; if (!file) return;
-        try { imageData = await shrink(file); removeImage = false; drawPrev(); } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+        try { imageData = await shrink(file); removeImage = false; err.hidden = true; drawPrev(); } catch (ex) { err.textContent = ex.message; err.hidden = false; }
       } })),
     p.image ? h('button', { class: 'btn small alt', type: 'button', style: 'margin-bottom:1rem', onclick: () => { removeImage = true; imageData = ''; drawPrev(); } }, 'Remove photo') : null,
     h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'visible', checked: p.visible }), 'Show in the shop'),
